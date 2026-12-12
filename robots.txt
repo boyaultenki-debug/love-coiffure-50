@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://boyaultenki-debug.github.io/love-coiffure-50/sitemap-index.xml
