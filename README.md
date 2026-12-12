@@ -81,8 +81,9 @@ Le favicon `public/favicon.svg` est dessiné en tracés (aucune police requise).
 
 ## ⚠️ À fournir / vérifier par le client avant mise en ligne
 
-- [ ] **Nom de domaine** final : constante `SITE` dans `astro.config.mjs` (canonical,
-      Open Graph, JSON-LD, sitemap et robots.txt en dépendent).
+- [ ] **Nom de domaine** final : constantes `SITE` et `BASE` dans `astro.config.mjs`
+      (canonical, Open Graph, JSON-LD, sitemap et robots.txt en dépendent). Actuellement
+      sur GitHub Pages.
 - [ ] **Photos onglerie** (manucure, pédicure) : remplacer les 3 placeholders de
       `src/data/gallery.ts` et renseigner `ongleriePhoto` (carte « Onglerie » de l'accueil).
 - [ ] **Accord des personnes photographiées** : la photo `barbe-au-salon.png` montre des
@@ -119,6 +120,19 @@ dépend surtout de la fiche Google Business Profile.
 
 ## Déploiement
 
-Site 100 % statique : Netlify, Cloudflare Pages, Vercel, GitHub Pages ou tout hébergement
-de fichiers. Dossier à publier : `/dist`. Pour un sous-dossier (GitHub Pages), régler `BASE`
-dans `astro.config.mjs` : tous les liens internes passent par `withBase()`.
+**En ligne :** https://boyaultenki-debug.github.io/love-coiffure-50/ (GitHub Pages, branche `gh-pages`).
+
+Pour publier une mise à jour :
+
+```bash
+npm run deploy   # build puis push de /dist sur la branche gh-pages (en ligne en 1 à 2 min)
+```
+
+Penser aussi à pousser le code source sur `main` (`git push`).
+
+Le site étant 100 % statique, il se déploie aussi sur Netlify, Cloudflare Pages, Vercel ou
+tout hébergement de fichiers (dossier `/dist`).
+
+**Passage au vrai domaine :** dans `astro.config.mjs`, mettre `SITE` sur le domaine
+(ex. `https://www.love-coiffure-50.fr`) et `BASE` sur `'/'`. Tous les liens internes passent
+par `withBase()`, donc rien d'autre à modifier.
