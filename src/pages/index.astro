@@ -1,0 +1,378 @@
+---
+import { Picture } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CallButton from '../components/CallButton.astro';
+import OpenStatus from '../components/OpenStatus.astro';
+import Rating from '../components/Rating.astro';
+import Gallery from '../components/Gallery.astro';
+import Reviews from '../components/Reviews.astro';
+import WeekBars from '../components/WeekBars.astro';
+import CtaFinal from '../components/CtaFinal.astro';
+import Icon from '../components/Icon.astro';
+import { site, fullAddress } from '../data/site';
+import { universes } from '../data/services';
+import { heroPhoto, coiffurePhoto, ongleriePhoto } from '../data/gallery';
+import { withBase } from '../lib/url';
+
+const reasons = [
+  { title: 'Mixte', text: 'Femmes et hommes, un même salon et la même exigence pour chaque coupe.' },
+  { title: 'Spécialiste afro', text: 'Cheveux bouclés, frisés et crépus : dégradés, coiffures tressées et soins adaptés à leur nature.' },
+  { title: 'Enfants bienvenus', text: 'Les plus jeunes ont aussi leur coupe, dans un cadre où ils se sentent à l’aise.' },
+  { title: 'Ouvert jusqu’à 22h', text: 'Tous les jours, dimanche compris. Votre coupe passe après le travail, pas l’inverse.' },
+  { title: 'Prix accessibles', text: 'Des tarifs accessibles, communiqués par téléphone selon la longueur et la technique.' },
+];
+const [coiffure, onglerie] = universes;
+---
+
+<BaseLayout
+  title="Love Coiffure 50 · Coiffeur afro & mixte, barbier et manucure à la Guillotière, Lyon 7"
+  description="Love Coiffure 50, coiffeur afro et mixte à la Guillotière (Lyon 7) : coupes, dégradés, barbe, tresses, manucure et pédicure. Ouvert 7j/7 jusqu’à 22h. Note 5,0/5 sur Google."
+  path="/"
+  schema
+>
+  <!-- ============ HERO ============ -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="hero-50">50</span>
+      <span class="hero-glow"></span>
+    </div>
+
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="hero-kicker">Coiffure mixte &amp; afro · Onglerie · Lyon 7e</p>
+        <h1 id="hero-title" class="hero-title">
+          <span class="hero-name">Love<br />Coiffure <span class="hero-num">50</span></span>
+          <span class="hero-line">Votre coupe, <em>même après le boulot.</em></span>
+        </h1>
+        <p class="hero-lead">
+          Coupes, dégradés, barbe, tresses, manucure et pédicure, Grande Rue de la Guillotière,
+          à deux pas de Saxe-Gambetta.
+        </p>
+
+        <div class="hero-badges">
+          <span class="badge badge--late"><Icon name="clock" class="badge-ico" /> {site.weekLabel}</span>
+          <Rating />
+        </div>
+
+        <div class="btn-row hero-ctas">
+          <CallButton size="lg" />
+          <a class="btn btn--lg" href={withBase('/prestations')}>Voir les prestations</a>
+        </div>
+        <OpenStatus class="hero-status" />
+      </div>
+
+      <figure class="hero-photo" aria-hidden="true">
+        <Picture src={heroPhoto} alt="" formats={['avif', 'webp']} fallbackFormat="jpg" quality={60} widths={[420, 640, heroPhoto.width]} sizes="(min-width: 900px) 34vw, 0px" loading="lazy" />
+        <span class="hero-photo-tag">Fait au salon</span>
+      </figure>
+    </div>
+
+    <a class="hero-scroll" href="#univers" aria-label="Découvrir les univers du salon"><span></span></a>
+  </section>
+
+  <!-- ============ BANDEAU ============ -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      {[0, 1].map(() => (
+        <span>Coupes <i>✦</i> Dégradés <i>✦</i> Barbe <i>✦</i> Coiffures tressées <i>✦</i> Colorations <i>✦</i> Brushings <i>✦</i> Manucure <i>✦</i> Pédicure <i>✦</i> Ouvert jusqu’à 22h <i>✦</i>&nbsp;</span>
+      ))}
+    </div>
+  </div>
+
+  <!-- ============ UNIVERS ============ -->
+  <section class="section" id="univers" aria-labelledby="univers-title">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <div>
+          <p class="eyebrow">Deux univers</p>
+          <h2 id="univers-title" class="h-section">Cheveux, barbe,<br />mains &amp; pieds.</h2>
+        </div>
+        <p class="lead">Un seul salon pour toute la famille : la coiffure mixte et afro d’un côté, l’onglerie et la beauté de l’autre.</p>
+      </div>
+
+      <div class="universes">
+        <a class="uni reveal" href={withBase(`/prestations#${coiffure.id}`)}>
+          <div class="uni-media">
+            <Picture src={coiffurePhoto} alt="Départ de locks en twists réalisé au salon" formats={['avif', 'webp']} fallbackFormat="jpg" quality={60} widths={[400, 600]} sizes="(min-width: 900px) 45vw, 92vw" loading="lazy" />
+          </div>
+          <div class="uni-body">
+            <span class="uni-num" aria-hidden="true">01</span>
+            <h3 class="h-card">{coiffure.title}</h3>
+            <p class="muted">{coiffure.tagline}</p>
+            <p class="uni-aud">{coiffure.audience.join(' · ')}</p>
+            <span class="link-arrow uni-more">Voir les prestations</span>
+          </div>
+        </a>
+
+        <a class="uni reveal" href={withBase(`/prestations#${onglerie.id}`)} style="--reveal-delay:100ms">
+          <div class="uni-media">
+            {ongleriePhoto ? (
+              <Picture src={ongleriePhoto} alt="Manucure réalisée au salon" formats={['avif', 'webp']} fallbackFormat="jpg" quality={60} widths={[400, 600]} sizes="(min-width: 900px) 45vw, 92vw" loading="lazy" />
+            ) : (
+              // TODO CLIENT : photo onglerie (src/data/gallery.ts → ongleriePhoto)
+              <div class="ph uni-ph" role="img" aria-label="Visuel onglerie : photo à venir">
+                <svg viewBox="0 0 120 120" class="uni-ph-ico" aria-hidden="true">
+                  <path d="M42 98V54c0-10 8-18 18-18s18 8 18 18v44" fill="none" stroke="currentColor" stroke-width="2.5" />
+                  <path d="M50 54c0-6 4.5-10 10-10s10 4 10 10v8H50z" fill="currentColor" opacity=".9" />
+                  <path d="M60 14v10M38 22l6 7M82 22l-6 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+                </svg>
+              </div>
+            )}
+          </div>
+          <div class="uni-body">
+            <span class="uni-num" aria-hidden="true">02</span>
+            <h3 class="h-card">{onglerie.title}</h3>
+            <p class="muted">{onglerie.tagline}</p>
+            <p class="uni-aud">Manucure · Pédicure</p>
+            <span class="link-arrow uni-more">Voir les prestations</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ POURQUOI NOUS ============ -->
+  <section class="section section--surface" aria-labelledby="why-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Pourquoi Love Coiffure 50</p>
+        <h2 id="why-title" class="h-section">Le salon du quartier,<br /><span class="accent">ouvert quand vous l’êtes.</span></h2>
+      </div>
+      <ol class="why" role="list">
+        {reasons.map((r, i) => (
+          <li class:list={['why-item', 'reveal', { 'why-item--hot': i === 3 }]} style={`--reveal-delay:${(i % 3) * 80}ms`}>
+            <span class="why-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="why-title">{r.title}</h3>
+            <p class="muted">{r.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ OUVERT TARD ============ -->
+  <section class="section night" aria-labelledby="night-title">
+    <div class="wrap night-grid">
+      <div class="reveal">
+        <p class="eyebrow">Horaires</p>
+        <h2 id="night-title" class="h-section">Encore ouvert<br />quand les autres <span class="accent">ferment.</span></h2>
+        <p class="lead">Du lundi au samedi de 10h à 22h, le dimanche de 15h à 22h. Une coupe à 20h, une barbe un dimanche soir : c’est possible.</p>
+        <OpenStatus class="badge night-status" />
+      </div>
+      <div class="night-chart reveal" style="--reveal-delay:120ms">
+        <WeekBars />
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GALERIE ============ -->
+  <section class="section section--surface" aria-labelledby="gal-title">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <div>
+          <p class="eyebrow">Réalisations</p>
+          <h2 id="gal-title" class="h-section">Sorti du fauteuil.</h2>
+        </div>
+        <p class="lead">Waves, locks, twists, dégradés : quelques réalisations du salon.</p>
+      </div>
+      <Gallery featuredOnly limit={4} compact />
+      <p class="more"><a class="btn" href={withBase('/realisations')}>Toutes les réalisations <Icon name="arrow" /></a></p>
+    </div>
+  </section>
+
+  <!-- ============ AVIS ============ -->
+  <section class="section" aria-labelledby="avis-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Avis clients</p>
+        <h2 id="avis-title" class="h-section">Ce qu’en disent nos clients</h2>
+      </div>
+      <Reviews />
+    </div>
+  </section>
+
+  <!-- ============ ACCÈS ============ -->
+  <section class="section section--surface" aria-labelledby="acces-title">
+    <div class="wrap access">
+      <div class="reveal">
+        <p class="eyebrow">Accès</p>
+        <h2 id="acces-title" class="h-section">97 Grande Rue<br />de la Guillotière</h2>
+        <p class="lead">{fullAddress}</p>
+        <ul class="transit" role="list">
+          {site.access.map((a) => (
+            <li>
+              <span class="transit-lines">{a.lines.map((l) => <span class="line">{l}</span>)}</span>
+              <span><strong>{a.mode}</strong> · {a.detail}</span>
+            </li>
+          ))}
+        </ul>
+        <div class="btn-row">
+          <a class="btn" href={site.directionsUrl} target="_blank" rel="noopener noreferrer"><Icon name="pin" /> Itinéraire<span class="sr-only"> (nouvel onglet)</span></a>
+          <a class="btn" href={withBase('/contact')}>Contact &amp; carte</a>
+        </div>
+      </div>
+      <div class="access-card reveal" style="--reveal-delay:120ms">
+        <p class="access-label">Prise de rendez-vous et renseignements</p>
+        <a class="access-phone" href={site.phoneHref}>{site.phone}</a>
+        <p class="muted">{site.booking}.</p>
+        <CallButton showNumber={false} />
+      </div>
+    </div>
+  </section>
+
+  <CtaFinal />
+</BaseLayout>
+
+<style>
+  /* ---------- HERO ---------- */
+  .hero {
+    position: relative; overflow: hidden; isolation: isolate;
+    min-height: 100svh; display: flex; align-items: center;
+    padding: calc(var(--header-h) + 2.5rem) 0 4.5rem;
+  }
+  .hero-bg { position: absolute; inset: 0; z-index: -1; }
+  .hero-50 {
+    position: absolute; right: -0.06em; top: 50%; transform: translateY(-46%);
+    font-family: var(--display); font-weight: 900; line-height: 0.78; letter-spacing: -0.04em;
+    font-size: clamp(22rem, 62vw, 52rem);
+    background: var(--degrade); -webkit-background-clip: text; background-clip: text; color: transparent;
+    opacity: 0.13;
+    -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 92%);
+    mask-image: linear-gradient(180deg, #000 30%, transparent 92%);
+  }
+  .hero-glow {
+    position: absolute; width: 70vmax; height: 70vmax; right: -25vmax; top: -30vmax; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 106, 26, 0.32), transparent 62%);
+    filter: blur(10px);
+  }
+  .hero-grid { display: grid; gap: 3rem; align-items: center; }
+  @media (min-width: 900px) { .hero-grid { grid-template-columns: 1.35fr 0.75fr; } }
+
+  .hero-kicker {
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--orange);
+    margin-bottom: 1.4rem;
+  }
+  .hero-title { display: grid; gap: 1rem; }
+  .hero-name {
+    font-family: var(--display); font-weight: 900; text-transform: uppercase;
+    font-size: clamp(3.6rem, 1.4rem + 10vw, 9rem); line-height: 0.82; letter-spacing: -0.01em;
+  }
+  .hero-num {
+    color: transparent; -webkit-text-stroke: 2px var(--orange);
+    filter: drop-shadow(0 0 14px rgba(255, 106, 26, 0.6));
+  }
+  .hero-line {
+    font-family: var(--display); font-weight: 800; text-transform: uppercase;
+    font-size: clamp(1.6rem, 1.1rem + 2.4vw, 2.9rem); line-height: 0.95; color: var(--texte);
+  }
+  .hero-line em { font-style: normal; color: var(--orange); }
+  .hero-lead { margin: 1.5rem 0 0; color: var(--texte-doux); max-width: 46ch; font-size: 1.08rem; }
+  .hero-badges { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.8rem; }
+  .hero-badges :global(.badge-ico) { width: 1rem; height: 1rem; }
+  .hero-ctas { margin-top: 1.8rem; }
+  .hero-status { margin-top: 1.4rem; font-size: 0.9rem; font-weight: 600; color: var(--texte-doux); }
+  @media (max-width: 520px) {
+    .hero-ctas :global(.btn) { width: 100%; }
+  }
+
+  .hero-photo {
+    display: none; position: relative; margin: 0; border-radius: var(--radius); overflow: hidden;
+    aspect-ratio: 4 / 5; box-shadow: 0 0 0 1px rgba(255, 106, 26, 0.4), 0 30px 80px -30px rgba(255, 106, 26, 0.5);
+    transform: rotate(2deg);
+  }
+  @media (min-width: 900px) { .hero-photo { display: block; } }
+  .hero-photo :global(img) { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.05) saturate(0.95); }
+  .hero-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(11, 11, 11, 0.85)); }
+  .hero-photo-tag {
+    position: absolute; left: 1rem; bottom: 0.9rem; z-index: 1;
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--orange);
+  }
+
+  .hero-scroll {
+    position: absolute; left: 50%; bottom: 1.4rem; transform: translateX(-50%);
+    width: 26px; height: 42px; border: 1.5px solid var(--ligne-forte); border-radius: 14px;
+  }
+  .hero-scroll span {
+    position: absolute; left: 50%; top: 8px; width: 3px; height: 8px; margin-left: -1.5px; border-radius: 2px;
+    background: var(--orange); animation: scrolly 1.8s var(--ease) infinite;
+  }
+  @keyframes scrolly { 0% { opacity: 0; transform: translateY(0); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }
+  @media (max-width: 899px) { .hero-scroll { display: none; } }
+
+  /* ---------- TICKER ---------- */
+  .ticker { overflow: hidden; border-block: 1px solid var(--ligne); background: var(--noir-2); padding-block: 1rem; }
+  .ticker-track { display: flex; width: max-content; animation: ticker 38s linear infinite; }
+  .ticker span {
+    font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 1.35rem;
+    letter-spacing: 0.06em; white-space: nowrap; color: var(--texte-doux);
+  }
+  .ticker i { font-style: normal; color: var(--orange); margin-inline: 1rem; }
+  @keyframes ticker { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } }
+
+  /* ---------- UNIVERS ---------- */
+  .universes { display: grid; gap: 1.2rem; }
+  @media (min-width: 900px) { .universes { grid-template-columns: 1fr 1fr; } }
+  .uni {
+    display: grid; text-decoration: none; background: var(--surface); border: 1px solid var(--ligne);
+    border-radius: var(--radius); overflow: hidden; transition: border-color 0.35s var(--ease), transform 0.35s var(--ease);
+  }
+  .uni:hover { border-color: var(--orange); }
+  .uni-media { aspect-ratio: 16 / 11; overflow: hidden; }
+  .uni-media :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; transition: transform 0.8s var(--ease); }
+  .uni:hover .uni-media :global(img) { transform: scale(1.04); }
+  .uni-ph { width: 100%; height: 100%; color: var(--orange); }
+  .uni-ph-ico { width: 34%; max-width: 150px; filter: drop-shadow(0 0 14px rgba(255, 106, 26, 0.6)); }
+  .uni-body { position: relative; padding: clamp(1.5rem, 3vw, 2.2rem); display: grid; gap: 0.8rem; }
+  .uni-body p { margin: 0; }
+  .uni-num {
+    position: absolute; top: -2.2rem; right: 1.4rem; font-family: var(--display); font-weight: 900; font-size: 4.2rem; line-height: 1;
+    color: var(--noir); -webkit-text-stroke: 1.5px var(--orange);
+  }
+  .uni-aud { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--texte); }
+  .uni-more { color: var(--orange); font-weight: 700; margin-top: 0.4rem; }
+
+  /* ---------- POURQUOI ---------- */
+  .why { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; background: var(--ligne); border: 1px solid var(--ligne); }
+  @media (min-width: 640px) { .why { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1000px) { .why { grid-template-columns: repeat(3, 1fr); } }
+  .why-item { background: var(--noir-2); padding: clamp(1.6rem, 3vw, 2.4rem); }
+  .why-item p { margin: 0; }
+  .why-num { display: block; font-family: var(--display); font-weight: 900; font-size: 1.1rem; color: var(--orange); margin-bottom: 1.6rem; letter-spacing: 0.1em; }
+  .why-title { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 1.9rem; margin-bottom: 0.8rem; }
+  .why-item--hot { background: var(--surface); box-shadow: inset 0 3px 0 var(--orange); }
+  .why-item--hot .why-title { color: var(--orange); }
+  @media (min-width: 1000px) { .why-item--hot { grid-column: span 2; } }
+
+  /* ---------- OUVERT TARD ---------- */
+  .night { background: radial-gradient(60% 80% at 100% 50%, rgba(255, 106, 26, 0.12), transparent 70%); }
+  .night-grid { display: grid; gap: 3rem; align-items: center; }
+  @media (min-width: 960px) { .night-grid { grid-template-columns: 1fr 1.1fr; } }
+  .night .lead { margin: 1.4rem 0 1.6rem; }
+  .night-status { font-size: 0.92rem; }
+  .night-chart {
+    background: var(--noir-2); border: 1px solid var(--ligne); border-radius: var(--radius);
+    padding: 2.6rem clamp(1rem, 3vw, 2rem) 1.2rem;
+  }
+
+  .more { margin: 2.2rem 0 0; text-align: center; }
+
+  /* ---------- ACCÈS ---------- */
+  .access { display: grid; gap: 2.5rem; align-items: center; }
+  @media (min-width: 960px) { .access { grid-template-columns: 1.3fr 1fr; } }
+  .access .lead { margin: 1.2rem 0 1.4rem; }
+  .transit { list-style: none; margin: 0 0 2rem; padding: 0; display: grid; gap: 0.8rem; }
+  .transit li { display: flex; align-items: center; gap: 0.8rem; }
+  .transit-lines { display: inline-flex; gap: 0.3rem; }
+  .line {
+    display: inline-grid; place-items: center; min-width: 2rem; height: 2rem; padding: 0 0.4rem; border-radius: 6px;
+    background: var(--texte); color: var(--noir); font-weight: 800; font-size: 0.9rem;
+  }
+  .access-card { background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--radius); padding: clamp(1.6rem, 3vw, 2.4rem); }
+  .access-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--orange); }
+  .access-phone {
+    display: block; text-decoration: none; font-family: var(--display); font-weight: 900;
+    font-size: clamp(2.4rem, 1.8rem + 3vw, 3.6rem); line-height: 1; margin-bottom: 0.8rem; transition: color 0.2s;
+  }
+  .access-phone:hover { color: var(--orange); }
+</style>

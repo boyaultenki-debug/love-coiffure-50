@@ -1,0 +1,29 @@
+---
+// En-tête des pages intérieures, avec « 50 » en filigrane.
+interface Props { eyebrow: string; title: string; lead?: string }
+const { eyebrow, title, lead } = Astro.props;
+---
+<section class="page-head">
+  <span class="ph-50" aria-hidden="true">50</span>
+  <div class="wrap">
+    <p class="eyebrow">{eyebrow}</p>
+    <h1 class="h-display">{title}</h1>
+    {lead && <p class="lead">{lead}</p>}
+    <slot />
+  </div>
+</section>
+<style>
+  .page-head {
+    position: relative; overflow: hidden;
+    padding: calc(var(--header-h) + clamp(3rem, 8vw, 6rem)) 0 clamp(3rem, 6vw, 4.5rem);
+    border-bottom: 1px solid var(--ligne);
+    background: radial-gradient(70% 90% at 90% 0%, rgba(255, 106, 26, 0.13), transparent 60%);
+  }
+  .ph-50 {
+    position: absolute; right: -0.04em; bottom: -0.2em; pointer-events: none;
+    font-family: var(--display); font-weight: 900; line-height: 0.8; font-size: clamp(14rem, 30vw, 28rem);
+    color: transparent; -webkit-text-stroke: 1px rgba(255, 106, 26, 0.22);
+  }
+  .page-head .wrap { position: relative; }
+  .page-head .lead { margin-top: 1.4rem; }
+</style>

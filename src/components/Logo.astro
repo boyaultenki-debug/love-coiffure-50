@@ -1,0 +1,26 @@
+---
+// Logo typographique : « 50 » néon détouré + LOVE / COIFFURE.
+interface Props { size?: 'sm' | 'lg' }
+const { size = 'sm' } = Astro.props;
+---
+<span class:list={['logo', `logo--${size}`]}>
+  <span class="logo-50">50</span>
+  <span class="logo-words"><span>Love</span><span>Coiffure</span></span>
+</span>
+
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 0.6rem; line-height: 1; }
+  .logo-50 {
+    font-family: var(--display); font-weight: 900; font-size: 2.6rem; letter-spacing: -0.02em;
+    color: transparent; -webkit-text-stroke: 1.6px var(--orange);
+    filter: drop-shadow(0 0 6px rgba(255, 106, 26, 0.55));
+    line-height: 0.8; padding-top: 0.06em;
+  }
+  .logo-words {
+    display: flex; flex-direction: column;
+    font-family: var(--display); font-weight: 800; text-transform: uppercase;
+    font-size: 0.98rem; letter-spacing: 0.14em; line-height: 0.98; color: var(--texte);
+  }
+  .logo--lg .logo-50 { font-size: 4.2rem; -webkit-text-stroke-width: 2px; }
+  .logo--lg .logo-words { font-size: 1.35rem; }
+</style>

@@ -1,0 +1,153 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CallBar from '../components/CallBar.astro';
+import { site } from '../data/site';
+import { withBase } from '../lib/url';
+import { salonJsonLd } from '../lib/schema';
+
+// Polices auto-hébergées (Google Fonts via Fontsource) : sous-ensembles + font-display: swap.
+import '@fontsource/big-shoulders-display/latin-800';
+import '@fontsource/big-shoulders-display/latin-900';
+import '@fontsource-variable/manrope/wght.css';
+import displayFont from '@fontsource/big-shoulders-display/files/big-shoulders-display-latin-900-normal.woff2?url';
+import textFont from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  /** chemin relatif, ex. "/prestations" */
+  path: string;
+  /** injecte le JSON-LD HairSalon/NailSalon */
+  schema?: boolean;
+  /** JSON-LD additionnel */
+  jsonLd?: Record<string, unknown>;
+  /** exclut la page de l'indexation (404) */
+  noindex?: boolean;
+}
+
+const { title, description, path, schema = false, jsonLd, noindex = false } = Astro.props;
+const siteUrl = Astro.site!;
+// URL canonique alignée sur le sitemap (barre finale, sauf accueil)
+const canonicalPath = path === '/' ? '/' : `${path.replace(/\/$/, '')}/`;
+const canonical = new URL(withBase(canonicalPath), siteUrl).href;
+const ogImage = new URL(withBase('/og-image.png'), siteUrl).href;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#0b0b0b" />
+    <meta name="format-detection" content="telephone=yes" />
+
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Icônes -->
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={withBase('/favicon-32.png')} sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+    <link rel="manifest" href={withBase('/site.webmanifest')} />
+    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
+
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(salonJsonLd(siteUrl))} />}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <Header path={path} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <CallBar />
+
+    <script>
+      import { openState } from '../lib/hours';
+
+      // --- Ouvert maintenant / Fermé (heure de Paris) ------------------------
+      function updateHours() {
+        const s = openState();
+        document.querySelectorAll<HTMLElement>('[data-open-status]').forEach((el) => {
+          el.dataset.open = String(s.open);
+          const label = el.querySelector('[data-open-label]');
+          if (label) label.textContent = s.label;
+        });
+        // Jour courant surligné (tableaux et barres horaires)
+        document.querySelectorAll<HTMLElement>('[data-day]').forEach((el) => {
+          const today = Number(el.dataset.day) === s.jsDay;
+          el.classList.toggle('is-today', today);
+          if (today) el.setAttribute('aria-current', 'date'); else el.removeAttribute('aria-current');
+        });
+        // Curseur « maintenant » sur l'échelle 0 h – 24 h
+        document.querySelectorAll<HTMLElement>('[data-now]').forEach((el) => {
+          el.style.setProperty('--now', String(s.minutes / 1440));
+          el.dataset.ready = '1';
+        });
+      }
+
+      // --- Révélation au scroll --------------------------------------------
+      function initReveals() {
+        const els = document.querySelectorAll<HTMLElement>('.reveal:not(.is-in)');
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce || !('IntersectionObserver' in window)) {
+          els.forEach((el) => el.classList.add('is-in'));
+          return;
+        }
+        const io = new IntersectionObserver(
+          (entries, obs) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-in');
+                obs.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
+        );
+        els.forEach((el) => io.observe(el));
+      }
+
+      let timer: number | undefined;
+      document.addEventListener('astro:page-load', () => {
+        updateHours();
+        initReveals();
+        window.clearInterval(timer);
+        timer = window.setInterval(updateHours, 60_000);
+      });
+    </script>
+
+    <style is:global>
+      /* Transition de page : l'ancienne page s'efface, la nouvelle monte. */
+      @keyframes lc-out { to { opacity: 0; transform: translateY(-10px); } }
+      @keyframes lc-in { from { opacity: 0; transform: translateY(14px); } }
+      ::view-transition-old(root) { animation: lc-out 0.22s var(--ease) both; }
+      ::view-transition-new(root) { animation: lc-in 0.45s var(--ease) 0.08s both; }
+      @media (prefers-reduced-motion: reduce) {
+        ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+      }
+    </style>
+  </body>
+</html>

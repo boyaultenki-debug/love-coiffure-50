@@ -1,0 +1,33 @@
+---
+// Tableau des horaires — jour actuel surligné en JS (heure de Paris).
+import { site, formatTime } from '../data/site';
+interface Props { caption?: string }
+const { caption = 'Horaires d’ouverture' } = Astro.props;
+---
+<table class="hours">
+  <caption class="sr-only">{caption}</caption>
+  <thead class="sr-only"><tr><th scope="col">Jour</th><th scope="col">Horaires</th></tr></thead>
+  <tbody>
+    {site.hours.map((h) => (
+      <tr data-day={h.jsDay}>
+        <th scope="row">{h.day}<span class="today-tag" aria-hidden="true">Aujourd’hui</span></th>
+        <td>{h.open && h.close ? `${formatTime(h.open)} – ${formatTime(h.close)}` : 'Fermé'}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+<style>
+  .hours { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .hours tr { border-bottom: 1px solid var(--ligne); transition: background 0.3s; }
+  .hours th, .hours td { padding: 0.85rem 0.9rem; text-align: left; }
+  .hours th { font-weight: 600; color: var(--texte); }
+  .hours td { text-align: right; color: var(--texte-doux); font-weight: 600; }
+  .today-tag { display: none; }
+  .hours tr.is-today { background: rgba(255, 106, 26, 0.09); box-shadow: inset 3px 0 0 var(--orange); }
+  .hours tr.is-today td { color: var(--orange); }
+  .hours tr.is-today .today-tag {
+    display: inline-block; margin-left: 0.6rem; padding: 0.1rem 0.5rem; border-radius: 999px;
+    font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    background: var(--orange); color: var(--noir); vertical-align: 0.1em;
+  }
+</style>

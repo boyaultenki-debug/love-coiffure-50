@@ -1,0 +1,49 @@
+---
+// Bloc d'appel final — 2e et dernier usage du dégradé orange → ambre.
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+import OpenStatus from './OpenStatus.astro';
+interface Props { title?: string; text?: string }
+const { title = 'Un créneau ce soir ?', text = 'Coupe, barbe, tresses ou manucure : un appel suffit pour réserver, y compris en soirée.' } = Astro.props;
+---
+<section class="cta-final" aria-labelledby="cta-final-title">
+  <div class="wrap cta-inner reveal">
+    <div>
+      <p class="cta-kicker">Réservation par téléphone</p>
+      <h2 id="cta-final-title" class="cta-title">{title}</h2>
+      <p class="cta-text">{text}</p>
+    </div>
+    <div class="cta-side">
+      <a class="cta-phone" href={site.phoneHref} aria-label={`Appeler le salon au ${site.phone}`}>
+        <Icon name="phone" />{site.phone}
+      </a>
+      <OpenStatus class="cta-status" />
+    </div>
+  </div>
+</section>
+<style>
+  .cta-final { position: relative; overflow: hidden; background: var(--degrade); color: var(--noir); }
+  .cta-final::after { content: ''; position: absolute; inset: 0; background-image: var(--grain); opacity: 0.22; mix-blend-mode: multiply; pointer-events: none; }
+  .cta-inner {
+    position: relative; z-index: 1; display: grid; gap: 2rem; align-items: end;
+    padding-block: clamp(4rem, 9vw, 7rem);
+  }
+  @media (min-width: 900px) { .cta-inner { grid-template-columns: 1.3fr 1fr; } }
+  .cta-kicker { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 1rem; }
+  .cta-title { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(3rem, 2rem + 6vw, 7rem); line-height: 0.86; }
+  .cta-text { margin: 1.3rem 0 0; font-size: 1.1rem; font-weight: 600; max-width: 46ch; }
+  .cta-side { display: grid; gap: 1rem; justify-items: start; }
+  @media (min-width: 900px) { .cta-side { justify-items: end; } }
+  .cta-phone {
+    display: inline-flex; align-items: center; gap: 0.8rem; text-decoration: none;
+    background: var(--noir); color: var(--texte); border-radius: var(--radius);
+    padding: 1.1rem 1.6rem; font-family: var(--display); font-weight: 800;
+    font-size: clamp(1.8rem, 1.3rem + 2vw, 2.6rem); letter-spacing: 0.02em;
+    transition: transform 0.25s var(--ease), box-shadow 0.3s var(--ease);
+  }
+  .cta-phone :global(svg) { width: 0.8em; height: 0.8em; color: var(--orange); }
+  .cta-phone:hover { transform: translateY(-2px); box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.6); }
+  .cta-phone:focus-visible { outline-color: var(--noir); }
+  .cta-status { font-weight: 700; font-size: 0.92rem; }
+  .cta-status :global(.status-dot) { background: var(--noir) !important; box-shadow: none !important; animation: none !important; }
+</style>

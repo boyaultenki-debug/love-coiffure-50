@@ -1,0 +1,16 @@
+---
+// Bouton d'appel — toute la réservation passe par le téléphone.
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+interface Props { label?: string; showNumber?: boolean; variant?: 'primary' | 'ghost'; size?: 'md' | 'lg'; class?: string }
+const { label = 'Appeler', showNumber = true, variant = 'primary', size = 'md', class: cls, ...rest } = Astro.props;
+---
+<a
+  href={site.phoneHref}
+  {...rest}
+  class:list={['btn', { 'btn--primary': variant === 'primary', 'btn--lg': size === 'lg' }, cls]}
+  aria-label={showNumber ? undefined : `${label} le salon au ${site.phone}`}
+>
+  <Icon name="phone" />
+  <span>{label}{showNumber && <span class="btn-num"> · {site.phone}</span>}</span>
+</a>

@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import { site, fullAddress } from '../data/site';
+
+// =============================================================================
+// TODO CLIENT : compléter tous les champs marqués « À compléter » avant la mise en ligne.
+// Aucune donnée juridique n'a été inventée.
+// =============================================================================
+const TODO = 'À compléter';
+const editor = [
+  ['Nom commercial', site.name],
+  ['Raison sociale / exploitant', TODO],            // TODO : raison sociale ou nom de l'exploitant (EI)
+  ['Forme juridique', TODO],                        // TODO : SAS, SARL, EI, micro-entreprise…
+  ['Capital social', TODO],                         // TODO : si société
+  ['Adresse', fullAddress],
+  ['Téléphone', site.phone],
+  ['Adresse e-mail', TODO],                         // TODO : e-mail de contact
+  ['SIREN / SIRET', TODO],                          // TODO
+  ['RCS / RNE', TODO],                              // TODO : ville d'immatriculation
+  ['N° de TVA intracommunautaire', TODO],           // TODO : le cas échéant
+  ['Responsable de la publication', TODO],          // TODO : nom et qualité
+];
+const host = [
+  ['Hébergeur', TODO],                              // TODO : ex. Netlify, Cloudflare, OVH…
+  ['Adresse', TODO],
+  ['Contact', TODO],
+];
+---
+<BaseLayout
+  title="Mentions légales | Love Coiffure 50"
+  description="Mentions légales du site Love Coiffure 50, salon de coiffure à la Guillotière, Lyon 7e."
+  path="/mentions-legales"
+>
+  <PageHead eyebrow="Informations légales" title="Mentions légales" />
+  <section class="section wrap legal">
+    <p class="todo-note">Certains champs restent à compléter par le salon avant la mise en ligne (repérés « À compléter »).</p>
+
+    <h2>Éditeur du site</h2>
+    <dl>{editor.map(([k, v]) => (<div><dt>{k}</dt><dd class:list={{ todo: v === TODO }}>{v}</dd></div>))}</dl>
+
+    <h2>Hébergement</h2>
+    <dl>{host.map(([k, v]) => (<div><dt>{k}</dt><dd class:list={{ todo: v === TODO }}>{v}</dd></div>))}</dl>
+
+    <h2>Propriété intellectuelle</h2>
+    <p>L’ensemble des contenus de ce site (textes, photographies, logo, éléments graphiques) est protégé. Toute reproduction ou réutilisation sans autorisation écrite est interdite. Les photographies de réalisations sont la propriété du salon.</p>
+
+    <h2>Données personnelles</h2>
+    <p>Ce site est un site vitrine. Il ne comporte aucun formulaire et ne collecte aucune donnée personnelle : la prise de rendez-vous se fait uniquement par téléphone. Aucun compte utilisateur ni newsletter n’est proposé.</p>
+    <p>Pour toute question relative à vos données, vous pouvez contacter le salon au {site.phone}. Vous disposez également du droit d’introduire une réclamation auprès de la CNIL (cnil.fr).</p>
+
+    <h2>Cookies</h2>
+    <p>Ce site n’utilise aucun cookie de mesure d’audience ni traceur publicitaire. La carte Google Maps intégrée à la page Contact peut déposer des cookies tiers lors de son chargement ; elle est soumise à la politique de confidentialité de Google.</p>
+
+    <h2>Médiation de la consommation</h2>
+    <p>Conformément aux articles L.611-1 et suivants du Code de la consommation, le client peut recourir gratuitement à un médiateur de la consommation en vue de la résolution amiable d’un litige.</p>
+    <dl>
+      <div><dt>Médiateur</dt><dd class="todo">{TODO}</dd></div>
+      <div><dt>Site / adresse du médiateur</dt><dd class="todo">{TODO}</dd></div>
+    </dl>
+    <!-- TODO CLIENT : nom, adresse et site web du médiateur auquel le salon adhère (obligatoire). -->
+
+    <h2>Crédits</h2>
+    <p>Photographies : Love Coiffure 50. Polices : Big Shoulders Display et Manrope (licence SIL Open Font License).</p>
+  </section>
+</BaseLayout>
+<style>
+  .legal { max-width: 860px; }
+  .legal h2 { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 1.9rem; margin: 3rem 0 1rem; }
+  .legal p { color: var(--texte-doux); }
+  .legal dl { margin: 0; border-top: 1px solid var(--ligne); }
+  .legal dl > div { display: grid; gap: 0.2rem 2rem; padding: 0.8rem 0; border-bottom: 1px solid var(--ligne); }
+  @media (min-width: 640px) { .legal dl > div { grid-template-columns: 16rem 1fr; } }
+  .legal dt { font-weight: 600; }
+  .legal dd { margin: 0; color: var(--texte-doux); }
+  .legal dd.todo { color: var(--orange); font-weight: 700; }
+  .todo-note { border-left: 3px solid var(--orange); padding: 0.6rem 1rem; background: var(--surface); }
+</style>

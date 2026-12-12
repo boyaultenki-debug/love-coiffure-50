@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import Gallery from '../components/Gallery.astro';
+import CtaFinal from '../components/CtaFinal.astro';
+---
+<BaseLayout
+  title="Réalisations · Waves, locks, dégradés à Lyon 7 | Love Coiffure 50"
+  description="Galerie des réalisations de Love Coiffure 50, coiffeur afro à la Guillotière (Lyon 7) : waves, locks, twists, dégradés, barbe et onglerie."
+  path="/realisations"
+>
+  <PageHead eyebrow="Réalisations" title="Sorti du fauteuil" lead="Waves, locks, twists, dégradés et barbe : des coupes réalisées au salon. Touchez une photo pour l’agrandir." />
+  <section class="section wrap" aria-label="Galerie photos">
+    <Gallery filters />
+  </section>
+  <CtaFinal title="La même, pour vous ?" text="Montrez la photo au salon ou décrivez-la au téléphone : on vous dit ce qui est possible." />
+</BaseLayout>

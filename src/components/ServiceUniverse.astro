@@ -1,0 +1,129 @@
+---
+// Carte dépliable d'un univers (une seule ouverte à la fois — voir prestations.astro).
+import type { Universe } from '../data/services';
+import { pricingNote } from '../data/services';
+import CallButton from './CallButton.astro';
+
+interface Props { universe: Universe; index: number; open?: boolean }
+const { universe, index, open = false } = Astro.props;
+const num = String(index + 1).padStart(2, '0');
+const panelId = `panel-${universe.id}`;
+const btnId = `toggle-${universe.id}`;
+---
+<article class:list={['u-card', 'reveal', { open }]} id={universe.id} data-acc style={`--reveal-delay:${index * 90}ms`}>
+  <h2 class="u-heading">
+    <button class="u-toggle" type="button" id={btnId} aria-expanded={open ? 'true' : 'false'} aria-controls={panelId} data-acc-toggle>
+      <span class="u-num" aria-hidden="true">{num}</span>
+      <span class="u-face">
+        <span class="u-title">{universe.title}</span>
+        <span class="u-tag">{universe.tagline}</span>
+        <span class="u-audience">{universe.audience.map((a) => <span>{a}</span>)}</span>
+      </span>
+      <span class="u-icon" aria-hidden="true"></span>
+    </button>
+  </h2>
+
+  <div class="u-panel" id={panelId} role="region" aria-labelledby={btnId} data-acc-panel>
+    <div class="u-panel-inner">
+      <div class="u-cats">
+        {universe.categories.map((cat) => (
+          <div class="cat">
+            <h3 class="cat-title">{cat.title}</h3>
+            <ul class="price-list">
+              {cat.items.map((item) => (
+                <li class="price-row">
+                  <span class="price-info">
+                    <span class="price-name">{item.name}</span>
+                    {item.detail && <span class="price-detail">{item.detail}</span>}
+                    {item.duration && <span class="price-detail">{item.duration}</span>}
+                  </span>
+                  <span class:list={['price-value', { 'is-quote': !item.price }]}>{item.price || 'Sur devis'}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div class="u-foot">
+        <p>{pricingNote}.</p>
+        <CallButton label="Appeler pour un devis" />
+      </div>
+    </div>
+  </div>
+</article>
+
+<style>
+  .u-card {
+    background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--radius);
+    transition: border-color 0.35s var(--ease), background 0.35s var(--ease);
+  }
+  .u-card:hover, .u-card.open { border-color: rgba(255, 106, 26, 0.5); }
+  .u-heading { margin: 0; }
+  .u-toggle {
+    position: relative; width: 100%; display: flex; align-items: flex-start; gap: clamp(1rem, 3vw, 2rem);
+    padding: clamp(1.5rem, 3vw, 2.4rem); background: none; border: 0; text-align: left; cursor: pointer;
+  }
+  .u-num {
+    font-family: var(--display); font-weight: 900; font-size: clamp(2.6rem, 2rem + 3vw, 4.5rem); line-height: 0.8;
+    color: transparent; -webkit-text-stroke: 1.4px var(--orange); flex-shrink: 0;
+  }
+  .u-face { display: grid; gap: 0.6rem; flex: 1; padding-right: 2.2rem; }
+  .u-title {
+    font-family: var(--display); font-weight: 800; text-transform: uppercase;
+    font-size: clamp(1.8rem, 1.3rem + 2vw, 3rem); line-height: 0.92; transition: color 0.25s;
+  }
+  .u-toggle:hover .u-title { color: var(--orange); }
+  .u-tag { font-family: var(--sans); font-weight: 400; color: var(--texte-doux); font-size: 1rem; line-height: 1.5; }
+  .u-audience { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.2rem; }
+  .u-audience span {
+    font-family: var(--sans); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 0.25rem 0.6rem; border: 1px solid var(--ligne-forte); border-radius: 999px; color: var(--texte);
+  }
+  .u-icon {
+    position: absolute; top: clamp(1.6rem, 3vw, 2.5rem); right: clamp(1.5rem, 3vw, 2.4rem);
+    width: 36px; height: 36px; border: 1px solid var(--ligne-forte); border-radius: 50%;
+    transition: border-color 0.3s, background 0.3s, transform 0.4s var(--ease);
+  }
+  .u-icon::before, .u-icon::after {
+    content: ''; position: absolute; top: 50%; left: 50%; width: 14px; height: 2px; background: var(--orange);
+    transform: translate(-50%, -50%); transition: transform 0.4s var(--ease);
+  }
+  .u-icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+  .u-card.open .u-icon { background: var(--orange); border-color: var(--orange); }
+  .u-card.open .u-icon::before, .u-card.open .u-icon::after { background: var(--noir); }
+  .u-card.open .u-icon::after { transform: translate(-50%, -50%) rotate(0deg); }
+
+  .u-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.5s var(--ease); }
+  .u-card.open .u-panel { grid-template-rows: 1fr; }
+  .u-panel-inner { overflow: hidden; min-height: 0; }
+  .u-card:not(.open) .u-panel-inner { visibility: hidden; transition: visibility 0s 0.5s; }
+
+  .u-cats {
+    display: grid; gap: 2rem clamp(2rem, 5vw, 4rem);
+    padding: 0 clamp(1.5rem, 3vw, 2.4rem) 1rem;
+  }
+  @media (min-width: 760px) { .u-cats { grid-template-columns: 1fr 1fr; } }
+  .cat-title {
+    font-family: var(--sans); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--orange); padding-bottom: 0.8rem; margin-bottom: 0.3rem; border-bottom: 1px solid rgba(255, 106, 26, 0.35);
+  }
+  .price-list { list-style: none; margin: 0; padding: 0; }
+  .price-row {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+    padding: 0.75rem 0; border-bottom: 1px solid var(--ligne);
+  }
+  .price-row:last-child { border-bottom: 0; }
+  .price-info { display: grid; gap: 0.1rem; }
+  .price-name { font-weight: 600; }
+  .price-detail { font-size: 0.84rem; color: var(--texte-doux); }
+  .price-value { font-family: var(--display); font-weight: 800; font-size: 1.25rem; white-space: nowrap; }
+  .price-value.is-quote { font-family: var(--sans); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--texte-doux); }
+
+  .u-foot {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+    margin: 1rem clamp(1.5rem, 3vw, 2.4rem) clamp(1.5rem, 3vw, 2.4rem); padding: 1.2rem 1.4rem;
+    background: var(--noir); border: 1px dashed rgba(255, 106, 26, 0.45); border-radius: var(--radius);
+  }
+  .u-foot p { margin: 0; color: var(--texte-doux); }
+  @media (max-width: 520px) { .u-foot :global(.btn) { width: 100%; } .u-foot :global(.btn-num) { display: none; } }
+</style>

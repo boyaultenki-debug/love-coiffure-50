@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import HoursTable from '../components/HoursTable.astro';
+import CallButton from '../components/CallButton.astro';
+import OpenStatus from '../components/OpenStatus.astro';
+import Icon from '../components/Icon.astro';
+import { site, fullAddress } from '../data/site';
+---
+<BaseLayout
+  title="Contact & accès · Coiffeur ouvert tard Lyon 7, Guillotière | Love Coiffure 50"
+  description="Love Coiffure 50 : 97 Grande Rue de la Guillotière, 69007 Lyon. Métro Saxe-Gambetta (B, D), tram T1 Guillotière. Tél. 07 53 70 44 28. Ouvert 7j/7 jusqu’à 22h."
+  path="/contact"
+  schema
+>
+  <PageHead eyebrow="Contact & accès" title="Passez au salon" lead="Rendez-vous et renseignements par téléphone, tous les jours jusqu’à 22h." />
+
+  <section class="section">
+    <div class="wrap contact-grid">
+      <div class="c-block reveal">
+        <h2 class="c-label">Téléphone</h2>
+        <a class="c-phone" href={site.phoneHref}>{site.phone}</a>
+        <p class="muted">Prise de rendez-vous et renseignements. {site.booking}.</p>
+        <CallButton showNumber={false} />
+        <p class="c-status"><OpenStatus /></p>
+
+        <h2 class="c-label c-gap">Adresse</h2>
+        <address class="c-address">{site.address.street}<br />{site.address.postalCode} {site.address.city}</address>
+        <a class="link link-arrow" href={site.directionsUrl} target="_blank" rel="noopener noreferrer">Itinéraire Google Maps<span class="sr-only"> (nouvel onglet)</span></a>
+
+        <h2 class="c-label c-gap">Accès</h2>
+        <ul class="transit" role="list">
+          {site.access.map((a) => (
+            <li>
+              <Icon name="metro" class="transit-ico" />
+              <span><strong>{a.mode} {a.lines.join(' et ')}</strong><br /><span class="muted">{a.mode === 'Métro' ? 'Station' : 'Arrêt'} {a.detail}</span></span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="reveal" style="--reveal-delay:100ms">
+        <h2 class="c-label">Horaires</h2>
+        <div class="c-hours"><HoursTable /></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="map-section" aria-label="Carte">
+    <div class="wrap">
+      <div class="map">
+        <iframe
+          src={site.mapEmbed}
+          title={`Carte : ${site.name}, ${fullAddress}`}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <p class="map-note muted">Carte fournie par Google Maps. <a class="link" href={site.mapsUrl} target="_blank" rel="noopener noreferrer">Ouvrir dans Google Maps<span class="sr-only"> (nouvel onglet)</span></a></p>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .contact-grid { display: grid; gap: 3rem; }
+  @media (min-width: 960px) { .contact-grid { grid-template-columns: 1fr 1fr; gap: 5rem; } }
+  .c-label { font-family: var(--sans); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--orange); margin-bottom: 0.9rem; }
+  .c-gap { margin-top: 2.8rem; }
+  .c-phone { display: block; text-decoration: none; font-family: var(--display); font-weight: 900; font-size: clamp(2.8rem, 2rem + 4vw, 4.4rem); line-height: 1; margin-bottom: 0.6rem; }
+  .c-phone:hover { color: var(--orange); }
+  .c-status { margin: 1.2rem 0 0; font-weight: 600; color: var(--texte-doux); }
+  .c-address { font-style: normal; font-size: 1.25rem; font-weight: 600; margin-bottom: 0.8rem; line-height: 1.5; }
+  .transit { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  .transit li { display: flex; gap: 0.8rem; align-items: flex-start; }
+  .transit li :global(.transit-ico) { width: 1.4rem; height: 1.4rem; color: var(--orange); margin-top: 0.15rem; flex-shrink: 0; }
+  .c-hours { background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--radius); }
+  .map-section { padding-bottom: clamp(4rem, 8vw, 6rem); }
+  .map { position: relative; width: 100%; height: clamp(340px, 50vw, 560px); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--ligne); background: var(--surface); }
+  .map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: invert(0.9) hue-rotate(180deg) saturate(0.6) brightness(0.95); }
+  .map-note { margin-top: 0.8rem; font-size: 0.88rem; }
+</style>

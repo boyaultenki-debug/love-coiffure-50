@@ -1,0 +1,209 @@
+---
+// Galerie + lightbox (<dialog> natif : focus piégé, Échap, flèches clavier).
+import { Picture, getImage } from 'astro:assets';
+import { gallery, photos, tagLabels, type GalleryItem, type GalleryTag } from '../data/gallery';
+
+interface Props {
+  /** n'affiche que les photos mises en avant (accueil) */
+  featuredOnly?: boolean;
+  limit?: number;
+  filters?: boolean;
+  /** grille 4 colonnes sur desktop (aperçu d'accueil) */
+  compact?: boolean;
+}
+const { featuredOnly = false, limit, filters = false, compact = false } = Astro.props;
+
+let items: GalleryItem[] = featuredOnly ? photos.filter((p) => p.feature) : gallery;
+if (limit) items = items.slice(0, limit);
+
+// Version grand format pour la lightbox (WebP, taille d'origine max 1400 px)
+const large = await Promise.all(
+  items.map(async (it) =>
+    it.kind === 'photo' ? (await getImage({ src: it.src, format: 'webp', width: Math.min(it.src.width, 1400) })).src : null,
+  ),
+);
+const tags = [...new Set(items.map((i) => i.tag))] as GalleryTag[];
+---
+<div class="gallery-wrap" data-gallery-root>
+  {filters && (
+    <div class="g-filters" role="group" aria-label="Filtrer les réalisations">
+      <button class="g-filter" type="button" data-filter="all" aria-pressed="true">Tout</button>
+      {tags.map((t) => <button class="g-filter" type="button" data-filter={t} aria-pressed="false">{tagLabels[t]}</button>)}
+    </div>
+  )}
+
+  <ul class:list={['gallery', { 'gallery--compact': compact }]} role="list">
+    {items.map((item, i) => (
+      <li class:list={['g-item', 'reveal', { 'g-item--ph': item.kind === 'placeholder' }]} data-tag={item.tag} style={`--reveal-delay:${(i % 3) * 70}ms`}>
+        {item.kind === 'photo' ? (
+          <button class="g-btn" type="button" data-lb-open data-full={large[i]} data-alt={item.alt}>
+            <Picture
+              src={item.src}
+              alt={item.alt}
+              formats={['avif', 'webp']} fallbackFormat="jpg" quality={60}
+              widths={[360, 540, Math.min(item.src.width, 720)]}
+              sizes={compact ? "(min-width: 1000px) 23vw, 46vw" : "(min-width: 1000px) 30vw, 46vw"}
+              loading={!compact && i < 4 ? "eager" : "lazy"}
+              decoding="async"
+            />
+            <span class="g-tag" aria-hidden="true">{tagLabels[item.tag]}</span>
+            <span class="sr-only">Agrandir</span>
+          </button>
+        ) : (
+          // TODO CLIENT : placeholder — photo réelle à fournir (voir src/data/gallery.ts)
+          <div class="g-ph ph" role="img" aria-label={item.alt} data-placeholder={item.name}>
+            <span class="g-ph-label">{tagLabels[item.tag]}<small>Photo à venir</small></span>
+          </div>
+        )}
+      </li>
+    ))}
+  </ul>
+
+  <dialog class="lightbox" data-lightbox aria-label="Visionneuse de photos">
+    <figure class="lb-stage">
+      <img data-lb-img src="" alt="" />
+      <figcaption data-lb-cap></figcaption>
+    </figure>
+    <button class="lb-btn lb-close" type="button" data-lb-close aria-label="Fermer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <button class="lb-btn lb-prev" type="button" data-lb-prev aria-label="Photo précédente">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="lb-btn lb-next" type="button" data-lb-next aria-label="Photo suivante">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <p class="lb-count" data-lb-count aria-live="polite"></p>
+  </dialog>
+</div>
+
+<script>
+  function initGallery() {
+    document.querySelectorAll<HTMLElement>('[data-gallery-root]').forEach((root) => {
+      if (root.dataset.ready) return;
+      root.dataset.ready = '1';
+      const dialog = root.querySelector<HTMLDialogElement>('[data-lightbox]')!;
+      const img = dialog.querySelector<HTMLImageElement>('[data-lb-img]')!;
+      const cap = dialog.querySelector<HTMLElement>('[data-lb-cap]')!;
+      const count = dialog.querySelector<HTMLElement>('[data-lb-count]')!;
+      const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-lb-open]'));
+      let current = 0;
+      let opener: HTMLButtonElement | null = null;
+
+      const visible = () => buttons.filter((b) => !b.closest<HTMLElement>('.g-item')!.hidden);
+      const show = (i: number) => {
+        const list = visible();
+        if (!list.length) return;
+        current = (i + list.length) % list.length;
+        const b = list[current];
+        img.src = b.dataset.full || '';
+        img.alt = b.dataset.alt || '';
+        cap.textContent = b.dataset.alt || '';
+        count.textContent = `${current + 1} / ${list.length}`;
+      };
+
+      buttons.forEach((b) => b.addEventListener('click', () => {
+        opener = b;
+        show(visible().indexOf(b));
+        dialog.showModal();
+      }));
+      dialog.querySelector('[data-lb-close]')!.addEventListener('click', () => dialog.close());
+      dialog.querySelector('[data-lb-prev]')!.addEventListener('click', () => show(current - 1));
+      dialog.querySelector('[data-lb-next]')!.addEventListener('click', () => show(current + 1));
+      dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+      dialog.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') show(current - 1);
+        if (e.key === 'ArrowRight') show(current + 1);
+      });
+      dialog.addEventListener('close', () => opener?.focus());
+
+      // Balayage tactile
+      let x0: number | null = null;
+      dialog.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+      dialog.addEventListener('touchend', (e) => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0;
+        if (Math.abs(dx) > 45) show(current + (dx < 0 ? 1 : -1));
+        x0 = null;
+      });
+
+      // Filtres
+      const filters = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+      filters.forEach((f) => f.addEventListener('click', () => {
+        const tag = f.dataset.filter;
+        filters.forEach((o) => o.setAttribute('aria-pressed', String(o === f)));
+        root.querySelectorAll<HTMLElement>('.g-item').forEach((it) => {
+          it.hidden = tag !== 'all' && it.dataset.tag !== tag;
+        });
+      }));
+    });
+  }
+  document.addEventListener('astro:page-load', initGallery);
+</script>
+
+<style>
+  .g-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; }
+  .g-filter {
+    min-height: 44px; padding: 0.55rem 1.1rem; border-radius: 999px; cursor: pointer;
+    background: transparent; border: 1px solid var(--ligne-forte); color: var(--texte-doux);
+    font-weight: 600; font-size: 0.9rem; transition: all 0.2s var(--ease);
+  }
+  .g-filter:hover { color: var(--texte); border-color: var(--orange); }
+  .g-filter[aria-pressed='true'] { background: var(--orange); border-color: var(--orange); color: var(--noir); }
+
+  .gallery { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(0.6rem, 1.5vw, 1rem); grid-template-columns: 1fr 1fr; }
+  @media (min-width: 1000px) { .gallery { grid-template-columns: repeat(3, 1fr); } .gallery--compact { grid-template-columns: repeat(4, 1fr); } }
+  .g-item[hidden] { display: none; }
+  .g-btn, .g-ph {
+    position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; padding: 0; border: 0;
+    border-radius: var(--radius); overflow: hidden; background: var(--surface); cursor: zoom-in;
+  }
+  .g-btn :global(img) {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.7s var(--ease), filter 0.5s var(--ease);
+    filter: saturate(0.92) contrast(1.04);
+  }
+  .g-btn::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, transparent 55%, rgba(11, 11, 11, 0.75));
+    box-shadow: inset 0 0 0 0 var(--orange); transition: box-shadow 0.3s var(--ease);
+  }
+  .g-btn:hover :global(img), .g-btn:focus-visible :global(img) { transform: scale(1.045); filter: saturate(1.05) contrast(1.06); }
+  .g-btn:hover::after, .g-btn:focus-visible::after { box-shadow: inset 0 0 0 2px var(--orange); }
+  .g-tag {
+    position: absolute; left: 0.8rem; bottom: 0.7rem; z-index: 1;
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--texte);
+  }
+  .g-ph { cursor: default; display: grid; place-items: center; }
+  .g-ph-label {
+    display: grid; text-align: center; gap: 0.2rem;
+    font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 1.5rem; letter-spacing: 0.04em;
+  }
+  .g-ph-label small { font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.18em; font-weight: 700; color: var(--texte-doux); }
+
+  /* Lightbox */
+  .lightbox {
+    width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+    background: rgba(8, 8, 8, 0.96); color: var(--texte);
+  }
+  .lightbox::backdrop { background: rgba(0, 0, 0, 0.7); }
+  .lightbox[open] { display: grid; place-items: center; animation: lb-in 0.3s var(--ease); }
+  @keyframes lb-in { from { opacity: 0; } }
+  .lb-stage { margin: 0; display: grid; gap: 0.8rem; justify-items: center; padding: 4.5rem 1rem 5rem; }
+  .lb-stage img { max-width: min(92vw, 900px); max-height: calc(100dvh - 11rem); width: auto; height: auto; object-fit: contain; border-radius: var(--radius); }
+  .lb-stage figcaption { color: var(--texte-doux); font-size: 0.92rem; text-align: center; max-width: 60ch; }
+  .lb-btn {
+    position: fixed; width: 52px; height: 52px; display: grid; place-items: center; cursor: pointer;
+    background: rgba(22, 22, 22, 0.9); border: 1px solid var(--ligne-forte); border-radius: 50%; color: var(--texte);
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .lb-btn:hover { border-color: var(--orange); color: var(--orange); }
+  .lb-btn svg { width: 22px; height: 22px; }
+  .lb-close { top: 1rem; right: 1rem; }
+  .lb-prev { left: 1rem; top: 50%; transform: translateY(-50%); }
+  .lb-next { right: 1rem; top: 50%; transform: translateY(-50%); }
+  @media (max-width: 700px) {
+    .lb-prev, .lb-next { top: auto; bottom: 1rem; transform: none; }
+  }
+  .lb-count { position: fixed; top: 1.6rem; left: 1.2rem; margin: 0; font-size: 0.85rem; font-weight: 700; color: var(--texte-doux); font-variant-numeric: tabular-nums; }
+</style>

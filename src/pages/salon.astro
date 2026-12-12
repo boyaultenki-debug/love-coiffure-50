@@ -1,0 +1,70 @@
+---
+import { Picture } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import CtaFinal from '../components/CtaFinal.astro';
+import { site } from '../data/site';
+import { photos } from '../data/gallery';
+import { withBase } from '../lib/url';
+const visual = photos.find((p) => p.file === 'waves-degrade-profil.png')!;
+---
+<BaseLayout
+  title="Le salon · Coiffeur mixte & afro Guillotière, Lyon 7 | Love Coiffure 50"
+  description="Love Coiffure 50, salon de coiffure mixte et afro et onglerie au 97 Grande Rue de la Guillotière, Lyon 7e. Ouvert 7j/7 jusqu’à 22h."
+  path="/salon"
+>
+  <PageHead eyebrow="Le salon" title="Love Coiffure 50" lead="Un salon de quartier à la Guillotière, pour les cheveux de toute la famille, et pour les mains et les pieds." />
+
+  <section class="section">
+    <div class="wrap about">
+      <div class="about-text reveal">
+        <h2 class="h-section">Mixte, afro,<br /><span class="accent">et ouvert tard.</span></h2>
+        <p class="lead">
+          Love Coiffure 50 accueille femmes, hommes et enfants au {site.address.street}, dans le 7e arrondissement de Lyon.
+          Coupes, dégradés, taille de barbe, brushings, colorations et coiffures tressées d’un côté ;
+          manucure et pédicure de l’autre.
+        </p>
+        <p class="muted">
+          Le salon est ouvert tous les jours : de 10h à 22h du lundi au samedi, et de 15h à 22h le dimanche.
+          La prise de rendez-vous se fait par téléphone.
+        </p>
+
+        <!-- TODO CLIENT : histoire du salon (date d'ouverture, origine du nom « 50 », valeurs…).
+             Texte à fournir par le client — ne rien inventer. -->
+        <!-- TODO CLIENT : présentation de l'équipe (prénoms, spécialités), uniquement si le client le souhaite. -->
+
+        <div class="btn-row">
+          <a class="btn btn--primary" href={site.phoneHref}>Appeler · {site.phone}</a>
+          <a class="btn" href={withBase('/contact')}>Accès &amp; horaires</a>
+        </div>
+      </div>
+      <figure class="about-photo reveal" style="--reveal-delay:120ms">
+        <Picture src={visual.src} alt={visual.alt} formats={['avif', 'webp']} fallbackFormat="jpg" quality={60} widths={[400, 720]} sizes="(min-width: 960px) 40vw, 92vw" loading="lazy" />
+      </figure>
+    </div>
+  </section>
+
+  <section class="section section--surface">
+    <div class="wrap">
+      <ul class="facts" role="list">
+        <li class="reveal"><span class="fact-k">7j/7</span><span class="muted">Ouvert tous les jours</span></li>
+        <li class="reveal" style="--reveal-delay:80ms"><span class="fact-k">22h</span><span class="muted">Fermeture tous les soirs</span></li>
+        <li class="reveal" style="--reveal-delay:160ms"><span class="fact-k">{site.rating.display}★</span><span class="muted">{site.rating.count} {site.rating.source}</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <CtaFinal />
+</BaseLayout>
+<style>
+  .about { display: grid; gap: 3rem; align-items: center; }
+  @media (min-width: 960px) { .about { grid-template-columns: 1.2fr 0.8fr; } }
+  .about-text .lead { margin: 1.6rem 0 1rem; }
+  .about-text .btn-row { margin-top: 2rem; }
+  .about-photo { margin: 0; border-radius: var(--radius); overflow: hidden; aspect-ratio: 4 / 5; border: 1px solid rgba(255, 106, 26, 0.4); }
+  .about-photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; background: var(--ligne); border: 1px solid var(--ligne); }
+  @media (min-width: 700px) { .facts { grid-template-columns: repeat(3, 1fr); } }
+  .facts li { background: var(--noir-2); padding: 2rem; display: grid; gap: 0.4rem; }
+  .fact-k { font-family: var(--display); font-weight: 900; font-size: clamp(3rem, 2rem + 4vw, 5rem); line-height: 0.9; color: var(--orange); }
+</style>

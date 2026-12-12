@@ -1,0 +1,80 @@
+---
+// Visualisation des horaires sur une échelle 0 h → 24 h.
+// Met en scène l'argument « ouvert tard » + curseur « maintenant » (JS).
+import { site, formatTime } from '../data/site';
+const toPct = (t: string) => {
+  const [h, m] = t.split(':').map(Number);
+  return ((h * 60 + m) / 1440) * 100;
+};
+const ticks = [0, 6, 12, 18, 24];
+---
+<div class="weekbars" data-now>
+  <table class="wb-table">
+    <caption class="sr-only">Horaires de la semaine</caption>
+    <thead class="sr-only"><tr><th scope="col">Jour</th><th scope="col">Plage d'ouverture</th></tr></thead>
+    <tbody>
+      {site.hours.map((h) => (
+        <tr class="wb-row" data-day={h.jsDay}>
+          <th scope="row" class="wb-day">{h.day.slice(0, 3)}<span class="sr-only">{h.day.slice(3)}</span></th>
+          <td class="wb-cell">
+            <span class="wb-track" aria-hidden="true">
+              {h.open && h.close && (
+                <span class="wb-open" style={`--from:${toPct(h.open)}%;--to:${toPct(h.close)}%`}></span>
+              )}
+            </span>
+            <span class="wb-time">{h.open && h.close ? `${formatTime(h.open)} – ${formatTime(h.close)}` : 'Fermé'}</span>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <div class="wb-scale" aria-hidden="true">
+    {ticks.map((t) => <span style={`left:${(t / 24) * 100}%`}>{t}h</span>)}
+    <span class="wb-now"><span>Maintenant</span></span>
+  </div>
+</div>
+
+<style>
+  .weekbars { --label: 3.2rem; --time: 6.6rem; position: relative; }
+  .wb-table { width: 100%; border-collapse: collapse; }
+  .wb-row { height: 2.6rem; }
+  .wb-day {
+    width: var(--label); text-align: left; padding: 0;
+    font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+    font-size: 1.05rem; color: var(--texte-doux);
+  }
+  .wb-cell { padding: 0; display: flex; align-items: center; gap: 0.9rem; height: 2.6rem; }
+  .wb-track {
+    position: relative; flex: 1; height: 10px; border-radius: 999px;
+    background: repeating-linear-gradient(90deg, var(--ligne) 0 1px, transparent 1px calc(100% / 24)), var(--surface);
+  }
+  .wb-open {
+    position: absolute; top: 0; bottom: 0; left: var(--from); right: calc(100% - var(--to));
+    border-radius: 999px; background: var(--orange);
+    box-shadow: 0 0 14px rgba(255, 106, 26, 0.45);
+  }
+  .wb-time { width: var(--time); text-align: right; font-size: 0.88rem; font-weight: 600; color: var(--texte-doux); font-variant-numeric: tabular-nums; }
+  .wb-row.is-today .wb-day, .wb-row.is-today .wb-time { color: var(--texte); }
+  .wb-row.is-today .wb-open { background: var(--degrade); box-shadow: 0 0 22px rgba(255, 140, 31, 0.7); }
+
+  .wb-scale {
+    position: relative; height: 1.6rem; margin: 0.4rem calc(var(--time) + 0.9rem) 0 var(--label);
+    font-size: 0.72rem; color: var(--texte-doux); font-variant-numeric: tabular-nums;
+  }
+  .wb-scale > span:not(.wb-now) { position: absolute; transform: translateX(-50%); top: 0.2rem; }
+  .wb-now { display: none; }
+  .weekbars[data-ready] .wb-now {
+    display: block; position: absolute; bottom: 1.6rem; left: calc(var(--now) * 100%);
+    height: calc(7 * 2.6rem + 0.6rem); width: 2px; background: var(--texte);
+    transform: translateX(-1px); opacity: 0.85;
+  }
+  .wb-now span {
+    position: absolute; top: -1.5rem; left: 50%; transform: translateX(-50%);
+    font-size: 0.66rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    background: var(--texte); color: var(--noir); padding: 0.1rem 0.4rem; border-radius: 2px; white-space: nowrap;
+  }
+  @media (max-width: 420px) {
+    .weekbars { --time: 5.4rem; }
+    .wb-time { font-size: 0.78rem; }
+  }
+</style>

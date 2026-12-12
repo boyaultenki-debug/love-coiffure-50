@@ -1,0 +1,11 @@
+---
+// Indicateur « Ouvert maintenant / Fermé » — calculé en JS (heure de Paris)
+// par le script global de BaseLayout. Sans JS : affiche l'argument horaires.
+import { site } from '../data/site';
+interface Props { class?: string }
+const { class: cls, ...rest } = Astro.props;
+---
+<span class:list={['status', cls]} {...rest} data-open-status aria-live="polite">
+  <span class="status-dot" aria-hidden="true"></span>
+  <span data-open-label>{site.weekLabel}</span>
+</span>

@@ -1,0 +1,44 @@
+---
+// Avis — agrégat Google réel + avis verbatim si src/data/reviews.ts est rempli.
+import { reviews } from '../data/reviews';
+import { site } from '../data/site';
+const { display, count, source, best } = site.rating;
+---
+<div class="reviews">
+  <div class="agg reveal">
+    <p class="agg-score" aria-hidden="true">{display}</p>
+    <div>
+      <p class="agg-stars" aria-hidden="true">★★★★★</p>
+      <p class="agg-text"><strong>Note de {display}/{best}</strong> sur {count} {source}</p>
+      <a class="link link-arrow" href={site.mapsUrl} target="_blank" rel="noopener noreferrer">Lire les avis sur Google<span class="sr-only"> (nouvel onglet)</span></a>
+    </div>
+  </div>
+
+  {reviews.length > 0 && (
+    <ul class="r-list" role="list">
+      {reviews.map((r, i) => (
+        <li class="r-card reveal" style={`--reveal-delay:${(i % 3) * 80}ms`}>
+          <p class="r-stars" aria-label={`${r.rating} étoiles sur 5`}>{'★'.repeat(r.rating)}</p>
+          <blockquote><p>{r.text}</p></blockquote>
+          <p class="r-meta">{r.author} · {r.date} · Avis Google</p>
+        </li>
+      ))}
+    </ul>
+  )}
+</div>
+<style>
+  .agg { display: flex; align-items: center; gap: clamp(1.2rem, 4vw, 2.5rem); flex-wrap: wrap; }
+  .agg-score {
+    margin: 0; font-family: var(--display); font-weight: 900; line-height: 0.8;
+    font-size: clamp(6rem, 4rem + 9vw, 11rem); letter-spacing: -0.02em;
+    color: transparent; -webkit-text-stroke: 2px var(--orange); filter: drop-shadow(0 0 22px rgba(255, 106, 26, 0.35));
+  }
+  .agg-stars { margin: 0 0 0.3rem; color: var(--orange); font-size: 1.6rem; letter-spacing: 0.15em; }
+  .agg-text { font-size: 1.15rem; margin-bottom: 0.9rem; }
+  .r-list { list-style: none; margin: 3rem 0 0; padding: 0; display: grid; gap: 1rem; }
+  @media (min-width: 800px) { .r-list { grid-template-columns: repeat(3, 1fr); } }
+  .r-card { background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--radius); padding: 1.6rem; display: flex; flex-direction: column; }
+  .r-stars { color: var(--orange); letter-spacing: 0.12em; margin-bottom: 0.6rem; }
+  blockquote { margin: 0 0 1rem; flex: 1; }
+  .r-meta { margin: 0; font-size: 0.85rem; color: var(--texte-doux); }
+</style>

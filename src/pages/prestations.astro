@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHead from '../components/PageHead.astro';
+import ServiceUniverse from '../components/ServiceUniverse.astro';
+import CallButton from '../components/CallButton.astro';
+import CtaFinal from '../components/CtaFinal.astro';
+import { universes, pricingNote } from '../data/services';
+---
+<BaseLayout
+  title="Prestations · Coiffeur afro, barbier & manucure Guillotière | Love Coiffure 50"
+  description="Coupes femmes, hommes et enfants, dégradés, taille de barbe, brushings, colorations, coiffures tressées, manucure et pédicure à la Guillotière, Lyon 7. Tarifs sur demande."
+  path="/prestations"
+  schema
+>
+  <PageHead
+    eyebrow="Prestations"
+    title="Nos prestations"
+    lead="Deux univers, un seul salon. Touchez un univers pour le déplier : une seule carte reste ouverte à la fois."
+  >
+    <div class="price-note">
+      <p><strong>{pricingNote}.</strong> Un appel et on vous donne le tarif de votre prestation.</p>
+      <CallButton label="Appeler pour un devis" />
+    </div>
+  </PageHead>
+
+  <div class="section wrap">
+    <div class="acc-list">
+      {universes.map((u, i) => <ServiceUniverse universe={u} index={i} open={i === 0} />)}
+    </div>
+  </div>
+
+  <CtaFinal title="Un devis ? Un appel." text="Les tarifs dépendent de la longueur des cheveux et de la technique. Appelez le salon pour connaître le tarif et fixer le rendez-vous." />
+</BaseLayout>
+
+<script>
+  // Accordéon : une seule carte ouverte à la fois. Ouvre la carte ciblée par l'ancre (#onglerie…).
+  function initAccordion() {
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-acc]'));
+    if (!cards.length) return;
+    const setOpen = (card: HTMLElement, open: boolean) => {
+      card.classList.toggle('open', open);
+      card.querySelector('[data-acc-toggle]')?.setAttribute('aria-expanded', String(open));
+    };
+    cards.forEach((card) => {
+      card.querySelector<HTMLButtonElement>('[data-acc-toggle]')?.addEventListener('click', () => {
+        const willOpen = !card.classList.contains('open');
+        cards.forEach((c) => c !== card && setOpen(c, false));
+        setOpen(card, willOpen);
+      });
+    });
+    const target = location.hash && cards.find((c) => `#${c.id}` === location.hash);
+    if (target) {
+      cards.forEach((c) => setOpen(c, c === target));
+      requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+    }
+  }
+  document.addEventListener('astro:page-load', initAccordion);
+</script>
+
+<style>
+  .acc-list { display: grid; gap: 1rem; }
+  .price-note {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 2rem;
+    padding: 1.1rem 1.3rem; max-width: 820px;
+    border: 1px solid rgba(255, 106, 26, 0.45); border-radius: var(--radius); background: rgba(11, 11, 11, 0.6);
+  }
+  .price-note p { margin: 0; flex: 1 1 280px; color: var(--texte-doux); }
+  .price-note strong { color: var(--texte); }
+  @media (max-width: 560px) {
+    .price-note :global(.btn) { width: 100%; }
+    .price-note :global(.btn-num) { display: none; }
+  }
+</style>

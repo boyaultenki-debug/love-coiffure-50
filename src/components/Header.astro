@@ -1,0 +1,140 @@
+---
+import Logo from './Logo.astro';
+import CallButton from './CallButton.astro';
+import OpenStatus from './OpenStatus.astro';
+import { withBase } from '../lib/url';
+
+interface Props { path: string }
+const { path } = Astro.props;
+const links = [
+  { href: '/', label: 'Accueil' },
+  { href: '/prestations', label: 'Prestations' },
+  { href: '/realisations', label: 'Réalisations' },
+  { href: '/salon', label: 'Le salon' },
+  { href: '/contact', label: 'Contact' },
+];
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+<header class="site-header" data-header transition:persist transition:name="site-header">
+  <div class="wrap header-inner">
+    <a href={withBase('/')} class="header-logo"><Logo /></a>
+
+    <nav class="nav" aria-label="Navigation principale">
+      <ul id="nav-list" class="nav-list" data-nav>
+        {links.map((l) => (
+          <li><a href={withBase(l.href)} data-nav-link={l.href} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <OpenStatus class="header-status" />
+      <CallButton class="header-call" showNumber={false} />
+      <button class="burger" type="button" aria-expanded="false" aria-controls="nav-list" data-burger>
+        <span class="sr-only">Menu</span>
+        <span class="burger-lines" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  function initHeader() {
+    const header = document.querySelector<HTMLElement>('[data-header]');
+    const burger = document.querySelector<HTMLButtonElement>('[data-burger]');
+    if (!header || !burger || header.dataset.ready) return;
+    header.dataset.ready = '1';
+    const close = () => { header.classList.remove('menu-open'); burger.setAttribute('aria-expanded', 'false'); };
+    burger.addEventListener('click', () => {
+      const open = !header.classList.contains('menu-open');
+      header.classList.toggle('menu-open', open);
+      burger.setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    document.addEventListener('astro:after-swap', close);
+    const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+  // Le header est persistant : on met à jour l'onglet actif après navigation.
+  function syncActive() {
+    const path = location.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
+    document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]').forEach((a) => {
+      const href = a.dataset.navLink!;
+      const active = href === '/' ? path === '/' || path === '' : path.startsWith(href);
+      if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+  }
+  document.addEventListener('astro:page-load', () => { initHeader(); syncActive(); });
+</script>
+
+<style>
+  .site-header {
+    position: fixed; inset: 0 0 auto; z-index: 50; height: var(--header-h);
+    transition: background 0.35s var(--ease), border-color 0.35s var(--ease), backdrop-filter 0.35s;
+    border-bottom: 1px solid transparent;
+  }
+  .site-header.scrolled, .site-header.menu-open {
+    background: rgba(11, 11, 11, 0.86);
+    backdrop-filter: blur(12px) saturate(140%);
+    border-bottom-color: var(--ligne);
+  }
+  .header-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+  .header-logo { text-decoration: none; flex-shrink: 0; }
+
+  .nav-list { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.3rem; }
+  .nav-list a {
+    position: relative; display: block; padding: 0.55rem 0.8rem;
+    text-decoration: none; font-weight: 600; font-size: 0.94rem; color: var(--texte-doux);
+    transition: color 0.2s var(--ease);
+  }
+  .nav-list a::after {
+    content: ''; position: absolute; left: 0.8rem; right: 0.8rem; bottom: 0.25rem; height: 2px;
+    background: var(--orange); transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s var(--ease);
+  }
+  .nav-list a:hover, .nav-list a[aria-current='page'] { color: var(--texte); }
+  .nav-list a:hover::after, .nav-list a[aria-current='page']::after { transform: scaleX(1); }
+
+  .header-actions { display: flex; align-items: center; gap: 1rem; }
+  .header-status { font-size: 0.82rem; font-weight: 600; color: var(--texte-doux); }
+  .header-call { min-height: 44px; padding: 0.6rem 1.1rem; }
+
+  .burger {
+    display: none; width: 46px; height: 46px; border: 1px solid var(--ligne-forte); border-radius: var(--radius);
+    background: transparent; cursor: pointer; position: relative;
+  }
+  .burger-lines, .burger-lines::before, .burger-lines::after {
+    position: absolute; left: 50%; width: 20px; height: 2px; background: var(--texte);
+    transform: translateX(-50%); transition: transform 0.3s var(--ease), opacity 0.2s;
+  }
+  .burger-lines { top: 50%; margin-top: -1px; }
+  .burger-lines::before, .burger-lines::after { content: ''; left: 0; transform: none; }
+  .burger-lines::before { top: -6px; }
+  .burger-lines::after { top: 6px; }
+  .menu-open .burger-lines { background: transparent; }
+  .menu-open .burger-lines::before { transform: translateY(6px) rotate(45deg); }
+  .menu-open .burger-lines::after { transform: translateY(-6px) rotate(-45deg); }
+
+  @media (max-width: 1080px) { .header-status { display: none; } }
+
+  @media (max-width: 899px) {
+    .burger { display: block; }
+    .header-call { display: none; }
+    .nav { position: absolute; inset: var(--header-h) 0 auto; }
+    .nav-list {
+      flex-direction: column; gap: 0; padding: 0.5rem var(--gutter) 1.5rem;
+      background: rgba(11, 11, 11, 0.97); border-bottom: 1px solid var(--ligne);
+      max-height: calc(100svh - var(--header-h)); overflow: auto;
+      visibility: hidden; opacity: 0; transform: translateY(-8px);
+      transition: opacity 0.25s var(--ease), transform 0.25s var(--ease), visibility 0s linear 0.25s;
+    }
+    .menu-open .nav-list { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+    .nav-list a {
+      font-family: var(--display); font-weight: 800; text-transform: uppercase;
+      font-size: 1.9rem; padding: 0.7rem 0; color: var(--texte); border-bottom: 1px solid var(--ligne);
+    }
+    .nav-list a::after { display: none; }
+    .nav-list a[aria-current='page'] { color: var(--orange); }
+  }
+</style>
